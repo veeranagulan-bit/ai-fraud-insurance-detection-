@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AppShell } from './components/AppShell';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -61,12 +61,12 @@ function AppRoutes() {
 
 export default function App() {
   return (
-    <BrowserRouter basename="/ai-fraud-insurance-detection-">
+    <HashRouter>
       <ErrorBoundary>
         <AuthProvider>
           <AppRoutes />
         </AuthProvider>
       </ErrorBoundary>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
