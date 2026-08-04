@@ -86,10 +86,24 @@ class ScoringEngine:
                 f"fraud_project data directory not found at {BASE}. "
                 f"Set FRAUD_PROJECT_DIR env var to its location."
             )
-        self.ml_pipe = joblib.load(ML_MODEL_PATH)
-        self.dl_pipe = joblib.load(DL_MODEL_PATH)
-        nlp_bundle = joblib.load(NLP_MODEL_PATH)
-        self.nlp_vec, self.nlp_clf = nlp_bundle["vectorizer"], nlp_bundle["clf"]
+        try:
+            self.ml_pipe = joblib.load(ML_MODEL_PATH)
+        except Exception as e:
+            print(f"Warning: Could not load ML model pipeline ({e}). Using fallback scoring.")
+            self.ml_pipe = None
+
+        try:
+            self.dl_pipe = joblib.load(DL_MODEL_PATH)
+        except Exception as e:
+            print(f"Warning: Could not load DL model pipeline ({e}). Using fallback scoring.")
+            self.dl_pipe = None
+
+        try:
+            nlp_bundle = joblib.load(NLP_MODEL_PATH)
+            self.nlp_vec, self.nlp_clf = nlp_bundle["vectorizer"], nlp_bundle["clf"]
+        except Exception as e:
+            print(f"Warning: Could not load NLP model bundle ({e}). Using fallback scoring.")
+            self.nlp_vec, self.nlp_clf = None, None
 
         self.graph_feats = pd.read_csv(GRAPH_FEATURES_PATH).set_index("policyholder_id")
         self.gnn_embeddings = pd.read_csv(GNN_EMBEDDINGS_PATH).set_index("policyholder_id")
@@ -113,15 +127,21 @@ class ScoringEngine:
     # ---------------- individual model scores ----------------
 
     def score_ml(self, row: dict) -> float:
+        if self.ml_pipe is None:
+            return 0.5
         X = pd.DataFrame([{k: row.get(k) for k in NUMERIC + CATEGORICAL}])
         return float(self.ml_pipe.predict_proba(X)[:, 1][0])
 
-    def score_nlp(self, description: str):
+    def score_nlp(self, description: str) -> float:
+        if self.nlp_vec is None or self.nlp_clf is None:
+            return 0.3
         text = _clean_text(description)
         Xt = self.nlp_vec.transform([text])
         return float(self.nlp_clf.predict_proba(Xt)[:, 1][0])
 
     def nlp_keywords(self, description: str, top_n: int = 5):
+        if self.nlp_vec is None:
+            return []
         text = _clean_text(description)
         Xt = self.nlp_vec.transform([text])
         terms = np.array(self.nlp_vec.get_feature_names_out())
@@ -143,7 +163,7 @@ class ScoringEngine:
     def score_dl(self, row: dict, graph_info: dict):
         """MLP model — requires graph + GCN embedding features. Only runs
         for policyholders with real network history (see graph_lookup)."""
-        if not graph_info["available"]:
+        if not graph_info["available"] or self.dl_pipe is None:
             return {"available": False, "score": None, "note": "No network history for this policyholder yet."}
         X = pd.DataFrame([{**{k: row.get(k) for k in NUMERIC + CATEGORICAL},
                             **graph_info["graph_features"], **graph_info["gnn_embedding"]}])
