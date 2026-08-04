@@ -25,7 +25,13 @@ import pandas as pd
 # fraud_project/ is expected to sit alongside this backend/ folder.
 # Override with FRAUD_PROJECT_DIR env var if you place it elsewhere.
 import os
-BASE = Path(os.environ.get("FRAUD_PROJECT_DIR", Path(__file__).resolve().parents[2] / "fraud_project"))
+_env_path = os.environ.get("FRAUD_PROJECT_DIR")
+if _env_path and Path(_env_path).exists():
+    BASE = Path(_env_path)
+elif (Path(__file__).resolve().parents[1] / "fraud_project").exists():
+    BASE = Path(__file__).resolve().parents[1] / "fraud_project"
+else:
+    BASE = Path(__file__).resolve().parents[2] / "fraud_project"
 
 ML_MODEL_PATH = BASE / "01_ml" / "best_ml_model.joblib"
 ML_RESULTS_PATH = BASE / "01_ml" / "ml_results.json"

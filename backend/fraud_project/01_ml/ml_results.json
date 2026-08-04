@@ -1,0 +1,107 @@
+{
+  "results": {
+    "logistic_regression": {
+      "metrics": {
+        "accuracy": 0.6466666666666666,
+        "precision": 0.10311750599520383,
+        "recall": 0.46236559139784944,
+        "f1": 0.16862745098039217,
+        "roc_auc": 0.5959339880137152
+      },
+      "confusion_matrix": [
+        [
+          733,
+          374
+        ],
+        [
+          50,
+          43
+        ]
+      ]
+    },
+    "random_forest": {
+      "metrics": {
+        "accuracy": 0.9483333333333334,
+        "precision": 0.8297872340425532,
+        "recall": 0.41935483870967744,
+        "f1": 0.5571428571428572,
+        "roc_auc": 0.8643529446047149
+      },
+      "confusion_matrix": [
+        [
+          1099,
+          8
+        ],
+        [
+          54,
+          39
+        ]
+      ]
+    }
+  },
+  "best_model": "random_forest",
+  "top_features": [
+    [
+      "desc_length",
+      0.16171509023632688
+    ],
+    [
+      "desc_word_count",
+      0.16079697498508436
+    ],
+    [
+      "policy_tenure_months",
+      0.08500873957301322
+    ],
+    [
+      "annual_income",
+      0.06888360475497877
+    ],
+    [
+      "claimant_age",
+      0.06590875612888657
+    ],
+    [
+      "claim_to_income_ratio",
+      0.06458756698377058
+    ],
+    [
+      "prior_claims_count",
+      0.06353529597800243
+    ],
+    [
+      "claim_amount",
+      0.05809135592485678
+    ],
+    [
+      "claim_month",
+      0.03835318939671845
+    ],
+    [
+      "claim_dow",
+      0.028890206327338495
+    ],
+    [
+      "tenure_bucket_<3mo(new)",
+      0.018955868637788555
+    ],
+    [
+      "gender_Other",
+      0.010149534568269607
+    ],
+    [
+      "tenure_bucket_3yr+",
+      0.008667592362444092
+    ],
+    [
+      "claim_type_Travel",
+      0.008602281346123732
+    ],
+    [
+      "gender_M",
+      0.008465684084214806
+    ]
+  ],
+  "test_size": 1200,
+  "train_size": 4800
+}
