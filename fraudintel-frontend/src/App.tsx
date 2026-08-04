@@ -61,7 +61,7 @@ function AppRoutes() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/ai-fraud-insurance-detection-">
       <ErrorBoundary>
         <AuthProvider>
           <AppRoutes />
